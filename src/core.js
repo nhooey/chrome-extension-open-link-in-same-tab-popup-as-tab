@@ -36,13 +36,20 @@ function validateSettings(schema, settings) {
   var known = Object.keys(schema.properties);
   Object.keys(settings).forEach(function (key) {
     if (!Object.prototype.hasOwnProperty.call(schema.properties, key)) {
-      throw new Error('Unknown setting "' + key + '"; the settings are: ' +
-        known.join(", "));
+      throw new Error(
+        'Unknown setting "' + key + '"; the settings are: ' + known.join(", "),
+      );
     }
     var type = schema.properties[key].type;
     if (typeof settings[key] !== type) {
-      throw new Error('Setting "' + key + '" must be a ' + type + ", not " +
-        JSON.stringify(settings[key]));
+      throw new Error(
+        'Setting "' +
+          key +
+          '" must be a ' +
+          type +
+          ", not " +
+          JSON.stringify(settings[key]),
+      );
     }
   });
   known.forEach(function (key) {

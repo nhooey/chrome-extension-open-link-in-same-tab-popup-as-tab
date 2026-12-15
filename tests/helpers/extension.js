@@ -12,8 +12,22 @@ function readRepoFile(name) {
   return fs.readFileSync(path.join(root, name), "utf8");
 }
 
+function resolveExtensionFile(name) {
+  for (const dir of ["public", "src"]) {
+    const candidate = path.join(root, dir, name);
+    if (fs.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return path.join(root, name);
+}
+
+function readExtensionFile(name) {
+  return fs.readFileSync(resolveExtensionFile(name), "utf8");
+}
+
 function manifest() {
-  return JSON.parse(readRepoFile("manifest.json"));
+  return JSON.parse(readExtensionFile("manifest.json"));
 }
 
 // Runs files in one fresh context with globals, plus fetch for the
@@ -21,7 +35,7 @@ function manifest() {
 function runScripts(files, globals) {
   const context = vm.createContext({ fetch: fakeFetch, ...globals });
   for (const file of files) {
-    vm.runInContext(readRepoFile(file), context, { filename: file });
+    vm.runInContext(readExtensionFile(file), context, { filename: file });
   }
   return context;
 }
@@ -44,7 +58,7 @@ function fakeFetch(url) {
   if (!url.startsWith(extensionOrigin)) {
     return Promise.reject(new Error(`unexpected fetch of ${url}`));
   }
-  const body = readRepoFile(url.slice(extensionOrigin.length));
+  const body = readExtensionFile(url.slice(extensionOrigin.length));
   return Promise.resolve({ json: () => Promise.resolve(JSON.parse(body)) });
 }
 
@@ -133,8 +147,11 @@ function fakeAnchor(target) {
 }
 
 module.exports = {
+  root,
   manifest,
   readRepoFile,
+  readExtensionFile,
+  resolveExtensionFile,
   runScripts,
   settle,
   getURL,

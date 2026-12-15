@@ -3,19 +3,26 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { readRepoFile } = require("./support/extension.js");
-const { mergeSettings, validateSettings } = require("../core.js");
+const { readExtensionFile } = require("../helpers/extension.js");
+const { mergeSettings, validateSettings } = require("../../src/core.js");
 
-const schema = JSON.parse(readRepoFile("settings.schema.json"));
-const defaults = JSON.parse(readRepoFile("defaults.json"));
-const scripts = ["UseOneWindow.js", "OpenInTheSameTab.js", "popup.js"];
+const schema = JSON.parse(readExtensionFile("settings.schema.json"));
+const defaults = JSON.parse(readExtensionFile("defaults.json"));
+const scripts = [
+  "background/UseOneWindow.js",
+  "content/OpenInTheSameTab.js",
+  "popup/popup.js",
+];
 
 test("defaults.json passes the schema", () => {
   validateSettings(schema, defaults);
 });
 
 test("defaults.json and the schema name the same settings", () => {
-  assert.deepEqual(Object.keys(defaults).sort(), Object.keys(schema.properties).sort());
+  assert.deepEqual(
+    Object.keys(defaults).sort(),
+    Object.keys(schema.properties).sort(),
+  );
 });
 
 test("every setting is documented in the schema", () => {
@@ -26,20 +33,28 @@ test("every setting is documented in the schema", () => {
 
 test("every setting the scripts read is in defaults.json", () => {
   for (const file of scripts) {
-    for (const [, key] of readRepoFile(file).matchAll(/settings\.(\w+)/g)) {
+    for (const [, key] of readExtensionFile(file).matchAll(
+      /settings\.(\w+)/g,
+    )) {
       assert.ok(key in defaults, `${file} reads ${key}`);
     }
   }
 });
 
 test("the options pop-up has a checkbox for every setting", () => {
-  const boxes = [...readRepoFile("popup.html").matchAll(/id="cb_(\w+)"/g)].map((m) => m[1]);
+  const boxes = [
+    ...readExtensionFile("popup.html").matchAll(/id="cb_(\w+)"/g),
+  ].map((m) => m[1]);
   assert.deepEqual(boxes.sort(), Object.keys(defaults).sort());
 });
 
 test("no script reads storage or carries a default of its own", () => {
   for (const file of scripts) {
-    assert.doesNotMatch(readRepoFile(file), /storage\.sync\.get|default value/i, file);
+    assert.doesNotMatch(
+      readExtensionFile(file),
+      /storage\.sync\.get|default value/i,
+      file,
+    );
   }
 });
 
@@ -55,14 +70,23 @@ test("a stored setting changes only its own key", () => {
 });
 
 test("an unknown stored setting is refused", () => {
-  assert.throws(() => mergeSettings(schema, defaults, { t1tabs: false }), /Unknown setting "t1tabs"/);
+  assert.throws(
+    () => mergeSettings(schema, defaults, { t1tabs: false }),
+    /Unknown setting "t1tabs"/,
+  );
 });
 
 test("a stored setting of the wrong type is refused", () => {
-  assert.throws(() => mergeSettings(schema, defaults, { t1tab: "yes" }), /"t1tab" must be a boolean/);
+  assert.throws(
+    () => mergeSettings(schema, defaults, { t1tab: "yes" }),
+    /"t1tab" must be a boolean/,
+  );
 });
 
 test("a setting with no value is refused", () => {
   const { t1pop, ...partial } = defaults;
-  assert.throws(() => validateSettings(schema, partial), /"t1pop" has no value/);
+  assert.throws(
+    () => validateSettings(schema, partial),
+    /"t1pop" has no value/,
+  );
 });

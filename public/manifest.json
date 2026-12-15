@@ -1,10 +1,6 @@
 {
   "background": {
-    "scripts": [
-      "core.js",
-      "settings.js",
-      "UseOneWindow.js"
-    ]
+    "scripts": ["core.js", "settings.js", "background/UseOneWindow.js"]
   },
   "browser_action": {
     "default_icon": "icon48.png",
@@ -13,15 +9,8 @@
   },
   "content_scripts": [
     {
-      "js": [
-        "core.js",
-        "settings.js",
-        "OpenInTheSameTab.js"
-      ],
-      "matches": [
-        "http://*/*",
-        "https://*/*"
-      ]
+      "js": ["core.js", "settings.js", "content/OpenInTheSameTab.js"],
+      "matches": ["http://*/*", "https://*/*"]
     }
   ],
   "description": "Forces Chrome to open new tabs instead of pop-up windows and/or links in the same tab by default instead of new or background tab.",
@@ -32,14 +21,8 @@
   "manifest_version": 2,
   "name": "Open link in same tab, pop-up as tab [Free]",
   "short_name": "ReuseTabFree",
-  "permissions": [
-    "tabs",
-    "storage"
-  ],
-  "web_accessible_resources": [
-    "defaults.json",
-    "settings.schema.json"
-  ],
+  "permissions": ["tabs", "storage"],
+  "web_accessible_resources": ["defaults.json", "settings.schema.json"],
   "update_url": "https://clients2.google.com/service/update2/crx",
   "version": "2.1"
 }
