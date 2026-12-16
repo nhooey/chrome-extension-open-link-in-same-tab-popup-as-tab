@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const core = require("../core.js");
+const core = require("../../src/core.js");
 
 test("retargetedTarget opens _blank links in the same tab", () => {
   assert.equal(core.retargetedTarget("_blank"), "_top");
@@ -29,7 +29,10 @@ test("isMovableUrl keeps other extensions' pop-ups as windows", () => {
 
 test("isMovableUrl moves web pages", () => {
   assert.equal(core.isMovableUrl("https://example.com/"), true);
-  assert.equal(core.isMovableUrl("http://example.com/chrome-extension://"), true);
+  assert.equal(
+    core.isMovableUrl("http://example.com/chrome-extension://"),
+    true,
+  );
 });
 
 test("nextMainWindowId follows focus to a normal window", () => {

@@ -10,11 +10,11 @@ const {
   fakeStorage,
   fakeBrowser,
   fakeAnchor,
-} = require("./support/extension.js");
+} = require("../helpers/extension.js");
 
 const backgroundScripts = () => manifest().background.scripts;
 const contentScripts = () => manifest().content_scripts[0].js;
-const popupScripts = ["core.js", "settings.js", "popup.js"];
+const popupScripts = ["core.js", "settings.js", "popup/popup.js"];
 
 async function startBackground(stored) {
   const browser = fakeBrowser([{ id: 1, type: "normal", tabs: [] }], stored);
@@ -54,7 +54,11 @@ test("background leaves other extensions' pop-ups as windows", async () => {
 
 test("background leaves new normal windows alone", async () => {
   const browser = await startBackground({});
-  browser.open({ id: 2, type: "normal", tabs: [{ id: 20, url: "https://example.com/" }] });
+  browser.open({
+    id: 2,
+    type: "normal",
+    tabs: [{ id: 20, url: "https://example.com/" }],
+  });
   assert.deepEqual(browser.moves, []);
 });
 
@@ -86,17 +90,26 @@ async function runContentScript(stored, targets) {
 
 test("content script opens _blank links in the same tab", async () => {
   const anchors = await runContentScript({}, ["_blank", "_blank"]);
-  assert.deepEqual(anchors.map((a) => a.target), ["_top", "_top"]);
+  assert.deepEqual(
+    anchors.map((a) => a.target),
+    ["_top", "_top"],
+  );
 });
 
 test("content script doesn't write to links it leaves alone", async () => {
   const anchors = await runContentScript({}, ["", "_self", "frame"]);
-  assert.deepEqual(anchors.map((a) => a.writes), [0, 0, 0]);
+  assert.deepEqual(
+    anchors.map((a) => a.writes),
+    [0, 0, 0],
+  );
 });
 
 test("content script leaves links alone when t1tab is off", async () => {
   const anchors = await runContentScript({ t1tab: false }, ["_blank"]);
-  assert.deepEqual(anchors.map((a) => a.target), ["_blank"]);
+  assert.deepEqual(
+    anchors.map((a) => a.target),
+    ["_blank"],
+  );
 });
 
 async function openPopup(stored) {
